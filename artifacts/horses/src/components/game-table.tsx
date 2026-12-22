@@ -398,6 +398,8 @@ function BottomPanel({ view, send, name }: { view: RoomView; send: Send; name: (
         {action}
       </div>
 
+      {view.phase === "bidding" && <BidOrder view={view} name={name} />}
+
       {view.phase === "bidding" && myTurn && you !== null && <BidPanel view={view} send={send} you={you} />}
 
       {sorted.length > 0 && (
@@ -490,6 +492,48 @@ function Hand({
 }
 
 /* ---------- bidding ---------- */
+
+/** Every seat in bidding order (left of the dealer first), with what they called. */
+function BidOrder({ view, name }: { view: RoomView; name: (s: Seat) => string }) {
+  const order = [1, 2, 3, 4].map((i) => ((view.dealer + i) % 4) as Seat);
+  return (
+    <ol className="mx-auto mb-2 grid max-w-xl grid-cols-4 gap-1" aria-label="Bids so far" data-testid="list-bids">
+      {order.map((seat) => {
+        const act = view.biddingHistory.find((a) => a.seat === seat);
+        const high = view.highBid?.seat === seat;
+        const turn = view.turn === seat;
+        return (
+          <li
+            key={seat}
+            className={cn(
+              "min-w-0 rounded-md px-1 py-1 text-center leading-tight",
+              act?.bid ? "bg-cream text-ink" : "bg-ink/40 text-cream",
+              (high || turn) && "ring-2 ring-brass",
+            )}
+            data-testid={`item-bid-${seat}`}
+          >
+            <div className="truncate text-[10px] opacity-70">{seat === view.you ? "You" : name(seat)}</div>
+            <div className="flex items-center justify-center gap-1 text-xs font-bold">
+              {act?.bid ? (
+                <>
+                  {act.bid.tricks}
+                  <TrumpMark trump={act.bid.trump} />
+                  <span className="sr-only">{TRUMP_LABEL[act.bid.trump]}</span>
+                </>
+              ) : act ? (
+                "Pass"
+              ) : turn ? (
+                "Bidding"
+              ) : (
+                <span className="opacity-50">Waiting</span>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 function BidPanel({ view, send, you }: { view: RoomView; send: Send; you: Seat }) {
   const minTricks = Math.max(MIN_BID, (view.highBid?.tricks ?? MIN_BID - 1) + 1);
