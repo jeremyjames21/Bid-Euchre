@@ -1,0 +1,12 @@
+"Build a real-time multiplayer web app for 4 players to play Double-Deck Bid Euchre ("Horses") with live game rooms via a shareable link.
+
+Here are the exact game rules:
+- Deck: 48 cards (two copies each of 9, 10, J, Q, K, A in each of the 4 suits).
+- Players & Teams: 4 players in 2 teams of 2 (partners sit across from each other). Include a simple lobby where players enter a name, pick a seat, and click 'Ready' to start. Also allow an option to add bots to empty seats for testing.
+- Deal: Deal 11 cards to each player, and place the remaining 4 cards face down in a center kitty. Rotate the dealer clockwise each hand.
+- Bidding: One time around the table only, starting to the left of the dealer. Each player may pass or bid a number of tricks (minimum 4, maximum 11) and a suit (Spades, Hearts, Clubs, Diamonds, or No Trump High/Low). Each bid must be higher than the previous bid. If the first three players pass, the dealer is stuck and must make a bid (no redeals). No going alone.
+- Kitty Exchange: After bidding ends, the winning bidder sees the 4 kitty cards, adds them to their hand (for 15 cards total), and selects 4 cards to discard face down before play begins.
+- Card Ranking & Play: The winning bidder leads the first trick. Players must follow suit if able (counting the Left Bower as part of the trump suit). If a trump suit is called, the Jack of the trump suit (Right Bower) is highest, followed by the Jack of the same color (Left Bower), then A, K, Q, 10, 9. If two identical cards are played in the same trick, the FIRST one played wins. The winner of each trick leads the next.
+- Scoring: At the end of all 11 tricks, count tricks won by each team. If the bidding team makes their bid (tricks won >= bid), they score only the points they bid (not the total tricks taken). Bonus: If a team wins all 11 tricks, they score 22 points. If the bidding team fails to make their bid (get set), they lose points equal to their bid. The defending team always scores 1 point per trick won. The first team to 52 points wins (if both teams reach 52 on the same hand, the bidding team wins).
+
+Design: Use a clean, green felt card-table layout with clear trump suit indicator, current bid badge, live scoreboard, and smooth mobile-friendly card selection."

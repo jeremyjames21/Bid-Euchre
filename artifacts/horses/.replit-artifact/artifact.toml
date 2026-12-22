@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Horses - Bid Euchre"
+description = "Real-time four-player Double-Deck Bid Euchre with shareable game rooms, partner teams, bots, and live scoring on a felt card table."
+version = "1.0.0"
+id = "artifacts/horses"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23756
+
+[services.development]
+run = "pnpm --filter @workspace/horses run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/horses", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/horses/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23756"
+BASE_PATH = "/"
