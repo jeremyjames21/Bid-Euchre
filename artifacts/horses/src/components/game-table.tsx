@@ -285,9 +285,9 @@ function TrickArea({
         })}
       </AnimatePresence>
       {view.trickWinner !== null && (
-        <div className="absolute left-1/2 top-24 w-48 -translate-x-1/2 text-center sm:top-28">
-          <span className="rounded-full bg-brass px-3 py-1 text-xs font-bold text-ink" data-testid="text-trick-winner">
-            {name(view.trickWinner)} takes it
+        <div className="absolute left-1/2 top-28 z-20 w-max max-w-[92vw] -translate-x-1/2 text-center sm:top-32">
+          <span className="inline-block rounded-full border-2 border-cream bg-brass px-5 py-2 text-lg font-bold text-ink shadow-2xl sm:px-8 sm:py-3 sm:text-3xl" data-testid="text-trick-winner">
+            {view.trickWinner === view.you ? "You take the trick" : `${name(view.trickWinner)} takes the trick`}
           </span>
         </div>
       )}

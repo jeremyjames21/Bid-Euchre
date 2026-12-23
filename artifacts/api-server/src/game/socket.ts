@@ -15,7 +15,7 @@ interface Session {
 }
 
 const BOT_DELAY_MS = 900;
-const TRICK_DELAY_MS = 1800;
+const TRICK_DELAY_MS = 2500;
 
 const rooms = new Map<string, Map<WebSocket, Session>>();
 const queues = new Map<string, Promise<void>>();
