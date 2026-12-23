@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
@@ -30,5 +33,17 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+
+// Serve the built web app, when present, so one process can host everything.
+// The path is relative to the bundled server in artifacts/api-server/dist.
+const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../horses/dist/public");
+if (existsSync(path.join(webDir, "index.html"))) {
+  app.use(express.static(webDir));
+  app.use((req, res, next) => {
+    const isPage = req.method === "GET" || req.method === "HEAD";
+    if (!isPage || /^\/(api|assets)(\/|$)/.test(req.path)) return next();
+    res.sendFile("index.html", { root: webDir });
+  });
+}
 
 export default app;

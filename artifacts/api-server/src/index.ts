@@ -1,19 +1,20 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { attachGameSocket } from "./game/socket";
+import { ensureSchema } from "./game/ensureSchema";
 
-const rawPort = process.env["PORT"];
-
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
-
+const rawPort = process.env["PORT"] || "3000";
 const port = Number(rawPort);
 
 if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
+}
+
+try {
+  await ensureSchema();
+} catch (err) {
+  logger.fatal({ err }, "Could not prepare the database");
+  throw err;
 }
 
 const server = app.listen(port, (err) => {
