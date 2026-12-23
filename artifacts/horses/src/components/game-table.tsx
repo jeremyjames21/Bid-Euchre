@@ -31,14 +31,14 @@ export function GameTable({ view, send }: { view: RoomView; send: Send }) {
       {/* Top rail: score, trump, bid */}
       <header className="rail relative z-20 flex items-center gap-2 px-2 py-1.5 shadow-lg sm:gap-3 sm:px-4 sm:py-2">
         <ScorePlate view={view} myTeam={myTeam} teamName={teamName} />
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
           <TrumpIndicator trump={trump} />
           <BidBadge view={view} name={name} />
           <button
             onClick={() => setShowHistory(true)}
             data-testid="button-history"
             aria-label="Score history"
-            className="rounded-lg border border-cream/20 p-2 text-cream/80 hover:text-cream"
+            className="shrink-0 rounded-lg border border-cream/20 p-2 text-cream/80 hover:text-cream"
           >
             <History className="h-4 w-4" />
           </button>
@@ -113,7 +113,7 @@ function ScorePlate({
 }) {
   const showTricks = view.phase === "playing" || view.phase === "exchange";
   return (
-    <div className="flex gap-1.5 sm:gap-2" data-testid="scoreboard">
+    <div className="flex shrink-0 gap-1.5 sm:gap-2" data-testid="scoreboard">
       {([0, 1] as TeamId[]).map((t) => (
         <div
           key={t}
@@ -123,7 +123,7 @@ function ScorePlate({
           )}
           title={teamName(t)}
         >
-          <div className="max-w-[5.5rem] truncate text-[10px] font-semibold uppercase tracking-wider opacity-70 sm:max-w-40">
+          <div className="max-w-[3.75rem] truncate text-[10px] font-semibold uppercase tracking-wider opacity-70 sm:max-w-40">
             {t === myTeam ? "Us" : myTeam === null ? teamName(t) : "Them"}
           </div>
           <div className="flex items-baseline gap-1.5 font-mono">
@@ -149,7 +149,7 @@ function ScorePlate({
 function TrumpIndicator({ trump }: { trump: Trump | null }) {
   return (
     <div
-      className="flex items-center gap-1.5 rounded-lg bg-cream px-2 py-1 text-ink"
+      className="flex shrink-0 items-center gap-1.5 rounded-lg bg-cream px-2 py-1 text-ink"
       data-testid="status-trump"
       title={trump ? `Trump: ${TRUMP_LABEL[trump]}` : "No trump called yet"}
     >
@@ -171,9 +171,9 @@ function BidBadge({ view, name }: { view: RoomView; name: (s: Seat) => string })
     );
   }
   return (
-    <div className="flex items-center gap-1.5 rounded-lg border border-brass/60 bg-ink/30 px-2 py-1" data-testid="status-bid">
+    <div className="flex min-w-0 items-center gap-1.5 rounded-lg border border-brass/60 bg-ink/30 px-2 py-1" data-testid="status-bid">
       <span className="font-mono text-lg font-bold leading-none text-brass">{b.tricks}</span>
-      <div className="leading-tight">
+      <div className="min-w-0 leading-tight">
         <div className="max-w-16 truncate text-[11px] font-semibold sm:max-w-28">{name(b.seat)}</div>
         <div className="hidden text-[10px] text-cream/60 sm:block">{TRUMP_LABEL[b.trump]}</div>
       </div>
