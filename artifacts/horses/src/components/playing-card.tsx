@@ -16,7 +16,7 @@ export function bowerOf(card: Card, trump: Trump | null): "R" | "L" | null {
 interface Props {
   card: Card;
   trump?: Trump | null;
-  size?: "sm" | "md" | "lg" | "table";
+  size?: "sm" | "md" | "lg";
   dim?: boolean;
   highlight?: boolean;
   tag?: string;
@@ -26,8 +26,6 @@ interface Props {
 const SIZES = {
   sm: "w-11 h-16 text-[11px]",
   md: "w-16 h-[5.75rem] text-base sm:w-[5.5rem] sm:h-[7.75rem] sm:text-xl",
-  // Cards played to the table: larger, with 1.5x corner value and suit.
-  table: "w-[4.5rem] h-[6.5rem] text-2xl sm:w-[6.25rem] sm:h-[8.75rem] sm:text-3xl",
   lg: "w-16 h-24 text-sm sm:w-20 sm:h-28 sm:text-base",
 };
 
@@ -52,17 +50,11 @@ export function PlayingCard({ card, trump = null, size = "md", dim, highlight, t
         <span className="font-display font-bold">{card.rank}</span>
         <span className="text-[1.15em]">{suitGlyph(card.suit)}</span>
       </div>
-      <div
-        className={cn(
-          "absolute inset-0 flex items-center leading-none",
-          // Table cards move the big symbol aside to make room for the larger corner.
-          size === "table" ? "justify-end pr-1.5 text-[1.5em]" : "justify-center pt-2 text-[2.2em]",
-        )}
-      >
+      <div className="absolute inset-0 flex items-center justify-center pt-2 text-[2.2em] leading-none">
         {suitGlyph(card.suit)}
       </div>
       {bower && (
-        <span className="absolute bottom-0.5 right-0.5 rounded bg-ink px-1 text-[min(0.7em,0.875rem)] font-bold uppercase tracking-wide text-brass">
+        <span className="absolute bottom-0.5 right-0.5 rounded bg-ink px-1 text-[0.7em] font-bold uppercase tracking-wide text-brass">
           {bower === "R" ? "Right" : "Left"}
         </span>
       )}
