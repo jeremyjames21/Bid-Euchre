@@ -25,7 +25,7 @@ export default function Home() {
         <div className="my-auto">
           <h1 className="font-display text-5xl font-black leading-[0.95] lg:text-7xl">Double-Deck Bid Euchre</h1>
           <p className="mt-5 max-w-md text-lg text-cream/80">
-            The kitchen table, moved online. Four seats, two decks, one kitty.
+            Call your bid, take the kitty, first to 52 wins. Go big or go home...
           </p>
 
           <div className="mt-10 flex max-w-md flex-col gap-4">
@@ -37,7 +37,7 @@ export default function Home() {
             >
               <span>
                 <span className="block text-lg">{create.isPending ? "Setting the table..." : "Deal a new game"}</span>
-                <span className="block text-sm font-normal text-ink/70">Get a link to send the family</span>
+                <span className="block text-sm font-normal text-ink/70">Get a link to send the group</span>
               </span>
               <Plus className="h-6 w-6" />
             </button>

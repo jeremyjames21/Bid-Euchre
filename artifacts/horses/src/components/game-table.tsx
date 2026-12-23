@@ -131,15 +131,15 @@ function ScorePlate({
               {view.scores[t]}
             </span>
             <span className="text-[10px] opacity-60">/{WINNING_SCORE}</span>
+          </div>
             {showTricks && (
               <span
-                className={cn("ml-1 rounded px-1 text-[11px] font-bold", t === myTeam ? "bg-felt text-cream" : "bg-cream/15")}
+                className={cn("mt-1 inline-block whitespace-nowrap rounded px-1 text-[11px] font-bold", t === myTeam ? "bg-felt text-cream" : "bg-cream/15")}
                 data-testid={`text-tricks-${t}`}
               >
-                {view.tricksWon[t]}tk
+                {view.tricksWon[t]} {view.tricksWon[t] === 1 ? "trick" : "tricks"}
               </span>
             )}
-          </div>
         </div>
       ))}
     </div>
