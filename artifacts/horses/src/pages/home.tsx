@@ -22,9 +22,8 @@ export default function Home() {
   return (
     <div className="felt min-h-[100dvh] text-cream">
       <div className="relative mx-auto flex min-h-[100dvh] max-w-5xl flex-col px-5 py-8 md:flex-row md:items-center md:gap-16">
-        <div className="flex-1">
-          <p className="font-mono text-xs uppercase tracking-[0.3em] text-brass">Double-deck bid euchre</p>
-          <h1 className="font-display mt-3 text-6xl font-black leading-[0.9] md:text-8xl">Horses</h1>
+        <div className="md:flex-1">
+          <h1 className="font-display text-5xl font-black leading-[0.95] lg:text-7xl">Double-Deck Bid Euchre</h1>
           <p className="mt-5 max-w-md text-lg text-cream/80">
             The kitchen table, moved online. Four seats, two decks, one kitty.
           </p>
@@ -74,7 +73,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="relative mt-14 flex h-56 flex-1 items-end justify-center md:mt-0 md:h-80">
+        <div className="relative mt-10 flex h-56 shrink-0 items-end justify-center md:mt-0 md:h-80 md:flex-1">
           {FAN.map((c, i) => (
             <div
               key={c.id}
@@ -84,9 +83,6 @@ export default function Home() {
               <PlayingCard card={c} trump="S" size="lg" />
             </div>
           ))}
-          <p className="absolute -bottom-4 font-mono text-[11px] uppercase tracking-widest text-cream/50">
-            Spades are trump. Both jacks are yours.
-          </p>
         </div>
       </div>
     </div>
