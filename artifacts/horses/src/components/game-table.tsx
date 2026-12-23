@@ -286,8 +286,10 @@ function TrickArea({
   }, []);
   // Card size matches PlayingCard "md"; the offsets keep all four from overlapping.
   const wide = window.matchMedia("(min-width: 640px)").matches;
-  const card = wide ? { w: 88, h: 124, dx: 98, dy: 67 } : { w: 64, h: 92, dx: 70, dy: 50 };
-  const spread = card.dy * 2 + card.h;
+  const card = wide ? { w: 100, h: 140, dx: 110, dy: 75 } : { w: 72, h: 104, dx: 78, dy: 56 };
+  // Short computer windows play the cards in a row, so they can stay full size.
+  const row = wide && height - 80 < card.dy * 2 + card.h;
+  const spread = row ? card.h + 16 : card.dy * 2 + card.h;
   // 80px is the partner nameplate.
   const scale = Math.min(1, Math.max(0.5, (height - 80) / spread));
   const top = Math.max(height * 0.42, 80 + (spread / 2) * scale);
@@ -298,7 +300,10 @@ function TrickArea({
       <AnimatePresence>
         {view.trick.map((p: Play) => {
           const o = OFFSET[rel(p.seat)]!;
-          const at = { x: o.x * card.dx - card.w / 2, y: o.y * card.dy - card.h / 2 };
+          const slot = [0.5, -1.5, -0.5, 1.5][rel(p.seat)]!;
+          const at = row
+            ? { x: slot * (card.w + 10) - card.w / 2, y: o.y * 8 - card.h / 2 }
+            : { x: o.x * card.dx - card.w / 2, y: o.y * card.dy - card.h / 2 };
           const win = view.trickWinner === p.seat;
           return (
             <motion.div
@@ -310,7 +315,7 @@ function TrickArea({
               className="absolute left-0 top-0"
               style={{ zIndex: win ? 10 : 1 }}
             >
-              <PlayingCard card={p.card} trump={trump} highlight={win} />
+              <PlayingCard card={p.card} trump={trump} highlight={win} size="table" />
             </motion.div>
           );
         })}
