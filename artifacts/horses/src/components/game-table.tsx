@@ -73,6 +73,17 @@ export function GameTable({ view, send }: { view: RoomView; send: Send }) {
         </div>
       </main>
 
+      {/* Its own strip between the table and your hand, so it covers neither. */}
+      {view.phase === "playing" && (
+        <div className="flex h-12 shrink-0 items-center justify-center px-2">
+          {view.trickWinner !== null && (
+            <span className="max-w-full truncate rounded-full border-2 border-cream bg-brass px-4 py-1 text-sm font-bold text-ink shadow-lg sm:px-5 sm:text-lg" data-testid="text-trick-winner">
+              {view.trickWinner === view.you ? "You take the trick" : `${name(view.trickWinner)} takes the trick`}
+            </span>
+          )}
+        </div>
+      )}
+
       <BottomPanel view={view} send={send} name={name} />
 
       <AnimatePresence>
@@ -263,15 +274,6 @@ function TrickArea({
   name: (s: Seat) => string;
 }) {
   return (
-    <>
-      {view.trickWinner !== null && (
-        // Anchored to the bottom of the felt so it can never reach down over your hand.
-        <div className="pointer-events-none absolute inset-x-0 bottom-12 z-20 px-2 text-center">
-          <span className="inline-block rounded-full border-2 border-cream bg-brass px-4 py-1.5 text-sm font-bold text-ink shadow-xl sm:px-5 sm:py-2 sm:text-xl" data-testid="text-trick-winner">
-            {view.trickWinner === view.you ? "You take the trick" : `${name(view.trickWinner)} takes the trick`}
-          </span>
-        </div>
-      )}
     <div className="absolute left-1/2 top-[42%] h-0 w-0" data-testid="area-trick">
       <AnimatePresence>
         {view.trick.map((p: Play) => {
@@ -299,7 +301,6 @@ function TrickArea({
         </div>
       )}
     </div>
-    </>
   );
 }
 
