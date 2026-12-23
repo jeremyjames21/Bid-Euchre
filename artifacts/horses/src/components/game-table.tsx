@@ -46,7 +46,7 @@ export function GameTable({ view, send }: { view: RoomView; send: Send }) {
       </header>
 
       {/* Felt */}
-      <main className="relative min-h-[12.5rem] flex-1">
+      <main className={cn("relative flex-1", view.phase === "playing" ? "min-h-[12.5rem]" : "min-h-0")}>
         <div className="absolute left-1/2 top-2 -translate-x-1/2">
           <SeatPlate view={view} seat={seatAt(2)} />
         </div>
@@ -286,7 +286,7 @@ function TrickArea({
   }, []);
   // Card size matches PlayingCard "md"; the offsets keep all four from overlapping.
   const wide = window.matchMedia("(min-width: 640px)").matches;
-  const card = wide ? { w: 72, h: 104, dx: 82, dy: 57 } : { w: 56, h: 80, dx: 62, dy: 44 };
+  const card = wide ? { w: 88, h: 124, dx: 98, dy: 67 } : { w: 64, h: 92, dx: 70, dy: 50 };
   const spread = card.dy * 2 + card.h;
   // 80px is the partner nameplate.
   const scale = Math.min(1, Math.max(0.5, (height - 80) / spread));
@@ -469,7 +469,7 @@ function Hand({
     return () => ro.disconnect();
   }, []);
 
-  const cardW = width >= 640 ? 72 : 56;
+  const cardW = width >= 640 ? 88 : 64;
   const twoRows = width < 640 && cards.length > 8;
   const rows = twoRows ? [cards.slice(0, Math.ceil(cards.length / 2)), cards.slice(Math.ceil(cards.length / 2))] : [cards];
 

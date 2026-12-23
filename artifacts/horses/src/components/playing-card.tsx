@@ -25,7 +25,7 @@ interface Props {
 
 const SIZES = {
   sm: "w-11 h-16 text-[11px]",
-  md: "w-14 h-20 text-xs sm:w-[4.5rem] sm:h-[6.5rem] sm:text-sm",
+  md: "w-16 h-[5.75rem] text-base sm:w-[5.5rem] sm:h-[7.75rem] sm:text-xl",
   lg: "w-16 h-24 text-sm sm:w-20 sm:h-28 sm:text-base",
 };
 
@@ -48,9 +48,9 @@ export function PlayingCard({ card, trump = null, size = "md", dim, highlight, t
     >
       <div className="absolute left-1 top-0.5 flex flex-col items-center leading-none">
         <span className="font-display font-bold">{card.rank}</span>
-        <span>{suitGlyph(card.suit)}</span>
+        <span className="text-[1.15em]">{suitGlyph(card.suit)}</span>
       </div>
-      <div className="absolute inset-0 flex items-center justify-center pt-2 text-[1.9em] leading-none">
+      <div className="absolute inset-0 flex items-center justify-center pt-2 text-[2.2em] leading-none">
         {suitGlyph(card.suit)}
       </div>
       {bower && (
