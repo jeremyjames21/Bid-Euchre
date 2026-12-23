@@ -289,7 +289,7 @@ function TrickArea({
   const card = wide ? { w: 88, h: 124, dx: 98, dy: 67 } : { w: 64, h: 92, dx: 70, dy: 50 };
   const spread = card.dy * 2 + card.h;
   // 80px is the partner nameplate.
-  const scale = Math.min(1, Math.max(0.5, (height - 80) / spread));
+  const scale = Math.min(wide ? 1.25 : 1.1, Math.max(0.5, (height - 80) / spread));
   const top = Math.max(height * 0.42, 80 + (spread / 2) * scale);
 
   return (
