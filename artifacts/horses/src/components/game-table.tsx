@@ -27,7 +27,7 @@ export function GameTable({ view, send }: { view: RoomView; send: Send }) {
   const seatAt = (r: number) => ((base + r) % 4) as Seat;
 
   return (
-    <div className="relative flex h-[100dvh] flex-col overflow-hidden">
+    <div className="relative flex h-[100dvh] flex-col overflow-y-auto overflow-x-hidden">
       {/* Top rail: score, trump, bid */}
       <header className="rail relative z-20 flex items-center gap-2 px-2 py-1.5 shadow-lg sm:gap-3 sm:px-4 sm:py-2">
         <ScorePlate view={view} myTeam={myTeam} teamName={teamName} />
@@ -46,7 +46,7 @@ export function GameTable({ view, send }: { view: RoomView; send: Send }) {
       </header>
 
       {/* Felt */}
-      <main className="relative min-h-0 flex-1">
+      <main className="relative min-h-[12.5rem] flex-1">
         <div className="absolute left-1/2 top-2 -translate-x-1/2">
           <SeatPlate view={view} seat={seatAt(2)} />
         </div>
@@ -255,11 +255,12 @@ function SeatPlate({ view, seat, compact }: { view: RoomView; seat: Seat; compac
 
 /* ---------- trick ---------- */
 
+/** Which side of the centre each relative seat plays to. */
 const OFFSET: Record<number, { x: number; y: number; rot: number }> = {
-  0: { x: 0, y: 46, rot: -3 },
-  1: { x: -58, y: 0, rot: 6 },
-  2: { x: 0, y: -46, rot: 2 },
-  3: { x: 58, y: 0, rot: -7 },
+  0: { x: 0, y: 1, rot: -3 },
+  1: { x: -1, y: 0, rot: 4 },
+  2: { x: 0, y: -1, rot: 2 },
+  3: { x: 1, y: 0, rot: -4 },
 };
 
 function TrickArea({
@@ -273,18 +274,37 @@ function TrickArea({
   trump: Trump | null;
   name: (s: Seat) => string;
 }) {
+  // Shrinks and lowers the played cards on short windows so none are cut off.
+  const area = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(400);
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setHeight(e!.contentRect.height));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // Card size matches PlayingCard "md"; the offsets keep all four from overlapping.
+  const wide = window.matchMedia("(min-width: 640px)").matches;
+  const card = wide ? { w: 72, h: 104, dx: 82, dy: 57 } : { w: 56, h: 80, dx: 62, dy: 44 };
+  const spread = card.dy * 2 + card.h;
+  // 80px is the partner nameplate.
+  const scale = Math.min(1, Math.max(0.5, (height - 80) / spread));
+  const top = Math.max(height * 0.42, 80 + (spread / 2) * scale);
+
   return (
-    <div className="absolute left-1/2 top-[42%] h-0 w-0" data-testid="area-trick">
+    <div ref={area} className="pointer-events-none absolute inset-0">
+    <div className="absolute left-1/2 h-0 w-0" style={{ top, transform: `scale(${scale})` }} data-testid="area-trick">
       <AnimatePresence>
         {view.trick.map((p: Play) => {
           const o = OFFSET[rel(p.seat)]!;
-          const from = { x: o.x * 4, y: o.y * 4 };
+          const at = { x: o.x * card.dx - card.w / 2, y: o.y * card.dy - card.h / 2 };
           const win = view.trickWinner === p.seat;
           return (
             <motion.div
               key={p.card.id}
-              initial={{ opacity: 0, x: from.x - 36, y: from.y - 52, rotate: 0 }}
-              animate={{ opacity: 1, x: o.x - 36, y: o.y - 52, rotate: o.rot, scale: win ? 1.08 : 1 }}
+              initial={{ opacity: 0, x: at.x + o.x * 180, y: at.y + o.y * 180, rotate: 0 }}
+              animate={{ opacity: 1, x: at.x, y: at.y, rotate: o.rot, scale: win ? 1.08 : 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ type: "spring", stiffness: 260, damping: 26 }}
               className="absolute left-0 top-0"
@@ -300,6 +320,7 @@ function TrickArea({
           {name(view.highBid!.seat)} is picking up the kitty
         </div>
       )}
+    </div>
     </div>
   );
 }
