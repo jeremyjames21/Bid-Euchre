@@ -21,8 +21,8 @@ export default function Home() {
 
   return (
     <div className="felt min-h-[100dvh] text-cream">
-      <div className="relative mx-auto flex min-h-[100dvh] max-w-5xl flex-col px-5 py-8 md:flex-row md:items-center md:gap-16">
-        <div className="md:flex-1">
+      <div className="relative mx-auto flex min-h-[100dvh] max-w-xl flex-col px-5 py-8">
+        <div className="my-auto">
           <h1 className="font-display text-5xl font-black leading-[0.95] lg:text-7xl">Double-Deck Bid Euchre</h1>
           <p className="mt-5 max-w-md text-lg text-cream/80">
             The kitchen table, moved online. Four seats, two decks, one kitty.
@@ -73,7 +73,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="relative order-first mb-6 flex h-40 shrink-0 items-end justify-center md:order-none md:mb-0 md:h-80 md:flex-1">
+        <div className="relative mt-10 flex h-40 shrink-0 items-end justify-center">
           {FAN.map((c, i) => (
             <div
               key={c.id}
