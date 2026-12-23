@@ -26,8 +26,7 @@ export default function Home() {
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-brass">Double-deck bid euchre</p>
           <h1 className="font-display mt-3 text-6xl font-black leading-[0.9] md:text-8xl">Horses</h1>
           <p className="mt-5 max-w-md text-lg text-cream/80">
-            The kitchen table, moved online. Four seats, two decks, one kitty, and an argument about whether you
-            really had eight.
+            The kitchen table, moved online. Four seats, two decks, one kitty.
           </p>
 
           <div className="mt-10 flex max-w-md flex-col gap-4">
