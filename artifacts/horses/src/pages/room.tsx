@@ -118,7 +118,7 @@ function Lobby({ view, send }: { view: RoomView; send: (a: GameAction) => void }
     <div className="relative mx-auto flex min-h-[100dvh] max-w-3xl flex-col px-4 py-6">
       <header className="flex items-center justify-between">
         <Link href="/" className="font-display text-2xl font-black" data-testid="link-home">
-          Horses
+          Double-Deck Bid Euchre
         </Link>
         <button
           onClick={copy}

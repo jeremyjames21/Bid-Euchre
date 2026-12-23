@@ -73,7 +73,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="relative mt-10 flex h-56 shrink-0 items-end justify-center md:mt-0 md:h-80 md:flex-1">
+        <div className="relative order-first mb-6 flex h-40 shrink-0 items-end justify-center md:order-none md:mb-0 md:h-80 md:flex-1">
           {FAN.map((c, i) => (
             <div
               key={c.id}
