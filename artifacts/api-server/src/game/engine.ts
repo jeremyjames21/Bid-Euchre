@@ -125,8 +125,17 @@ export function bid(state: GameState, seat: Seat, choice: { tricks: number; trum
     return;
   }
   const winner = state.highBid!.seat;
-  state.hands[winner]!.push(...state.kitty);
+  // No one's turn while the kitty is face up; pickUpKitty follows.
   state.phase = "exchange";
+  state.turn = null;
+}
+
+export const isKittyRevealed = (state: GameState): boolean => state.phase === "exchange" && state.turn === null;
+
+export function pickUpKitty(state: GameState): void {
+  if (!isKittyRevealed(state)) return;
+  const winner = state.highBid!.seat;
+  state.hands[winner]!.push(...state.kitty);
   state.turn = winner;
 }
 
@@ -244,6 +253,7 @@ export function viewFor(code: string, state: GameState, token: string): RoomView
       myTurn && state.phase === "playing"
         ? legalCards(hand, state.trick, state.highBid!.trump).map((c) => c.id)
         : [],
+    kittyReveal: isKittyRevealed(state) ? state.kitty : [],
     kittyCardIds: myTurn && state.phase === "exchange" ? state.kitty.map((c) => c.id) : [],
     biddingHistory: state.biddingHistory,
     highBid: state.highBid,
