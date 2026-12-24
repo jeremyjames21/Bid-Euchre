@@ -36,11 +36,12 @@ function value(card: Card, trump: Trump): number {
 function chooseBid(state: GameState, seat: Seat): { tricks: number; trump: Trump } | null {
   const hand = state.hands[seat]!;
   const [best] = TRUMPS.map((trump) => ({ trump, score: estimate(hand, trump) })).sort((a, b) => b.score - a.score);
-  // Count on a little help from partner and the kitty.
-  const reach = Math.min(11, Math.floor(best!.score + 2));
+  // Count on help from partner and the kitty.
+  const reach = Math.min(11, Math.floor(best!.score + 2.5));
   const needed = state.highBid ? state.highBid.tricks + 1 : MIN_BID;
   const partnerLeads = state.highBid && teamOf(state.highBid.seat) === teamOf(seat);
-  if (needed <= reach && !partnerLeads) return { tricks: needed, trump: best!.trump };
+  // The dealer bids last, so only needs to top the bid. Others bid their full reach to shut rivals out.
+  if (needed <= reach && !partnerLeads) return { tricks: seat === state.dealer ? needed : reach, trump: best!.trump };
   if (!state.highBid && seat === state.dealer) return { tricks: MIN_BID, trump: best!.trump };
   return null;
 }
