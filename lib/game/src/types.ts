@@ -68,8 +68,6 @@ export interface RoomView {
   hand: Card[];
   /** Ids of cards in your hand playable right now (only non-empty on your turn in the playing phase) */
   legalCardIds: string[];
-  /** The kitty, face up for everyone for a few seconds after bidding; otherwise empty */
-  kittyReveal: Card[];
   /** Ids of the kitty cards, sent only to the bid winner during the exchange */
   kittyCardIds: string[];
   biddingHistory: BidAction[];

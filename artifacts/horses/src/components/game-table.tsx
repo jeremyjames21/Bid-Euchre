@@ -315,23 +315,7 @@ function TrickArea({
           );
         })}
       </AnimatePresence>
-      {view.kittyReveal.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="absolute inset-x-0 flex flex-col items-center gap-2"
-          style={{ top: Math.max(84, height * 0.42 - card.h / 2) }}
-          data-testid="area-kitty"
-        >
-          <div className="flex gap-2">
-            {view.kittyReveal.map((c) => (
-              <PlayingCard key={c.id} card={c} trump={trump} />
-            ))}
-          </div>
-          <span className="rounded-full bg-felt-deep/80 px-3 py-1 text-sm font-semibold text-cream">The kitty</span>
-        </motion.div>
-      )}
-      {view.phase === "exchange" && view.kittyReveal.length === 0 && (
+      {view.phase === "exchange" && (
         <div className="absolute left-1/2 top-0 w-56 -translate-x-1/2 -translate-y-1/2 text-center text-sm text-cream/70">
           {name(view.highBid!.seat)} is picking up the kitty
         </div>
@@ -347,7 +331,7 @@ function BottomPanel({ view, send, name }: { view: RoomView; send: Send; name: (
   const you = view.you;
   const trump = view.highBid?.trump ?? null;
   const myTurn = you !== null && view.turn === you;
-  const isExchange = view.phase === "exchange" && you !== null && view.highBid?.seat === you && view.turn === you;
+  const isExchange = view.phase === "exchange" && you !== null && view.highBid?.seat === you;
   const [selected, setSelected] = useState<string[]>([]);
 
   // Clear selection when the situation changes
@@ -381,9 +365,7 @@ function BottomPanel({ view, send, name }: { view: RoomView; send: Send; name: (
   } else if (view.phase === "bidding") {
     prompt = myTurn ? <b>Your bid.</b> : <span>{waitingOn} is bidding...</span>;
   } else if (view.phase === "exchange") {
-    if (view.kittyReveal.length > 0) {
-      prompt = <span>{view.highBid!.seat === you ? "You won the bid." : `${name(view.highBid!.seat)} won the bid.`} Here's the kitty.</span>;
-    } else if (isExchange) {
+    if (isExchange) {
       prompt = (
         <span>
           <b>You won the bid.</b> Bury 4 cards ({selected.length}/4)
