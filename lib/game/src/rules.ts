@@ -4,7 +4,7 @@ export const SUITS: Suit[] = ["S", "H", "C", "D"];
 export const RANKS: Rank[] = ["9", "10", "J", "Q", "K", "A"];
 export const TRUMPS: Trump[] = ["S", "H", "C", "D", "NTH", "NTL"];
 
-export const MIN_BID = 4;
+export const MIN_BID = 1;
 export const MAX_BID = 11;
 export const HAND_SIZE = 11;
 export const KITTY_SIZE = 4;

@@ -39,6 +39,7 @@ export function PlayingCard({ card, trump = null, size = "md", dim, highlight, t
         "card-face relative select-none rounded-lg border shadow-[0_2px_6px_rgba(10,25,18,.35)] transition-[opacity,filter]",
         SIZES[size],
         trumpCard ? "border-brass/90 ring-1 ring-brass/60" : "border-ink/15",
+        tag && "border-brass bg-[#fff4ce] ring-4 ring-brass shadow-[0_0_16px_rgba(228,178,75,.7)]",
         highlight && "ring-2 ring-brass shadow-[0_6px_18px_rgba(10,25,18,.5)]",
         dim && "opacity-45 saturate-50",
         red ? "text-crimson" : "text-ink",
@@ -62,7 +63,7 @@ export function PlayingCard({ card, trump = null, size = "md", dim, highlight, t
         <span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-brass" aria-label="trump" />
       )}
       {tag && (
-        <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-brass px-1.5 text-[0.65em] font-bold uppercase text-ink">
+        <span className="absolute bottom-1 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded bg-brass px-1 text-[0.58em] font-extrabold uppercase text-ink shadow">
           {tag}
         </span>
       )}

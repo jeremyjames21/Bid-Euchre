@@ -14,7 +14,7 @@ export interface Card {
 export type Seat = 0 | 1 | 2 | 3;
 export type TeamId = 0 | 1;
 
-export type Phase = "lobby" | "bidding" | "exchange" | "playing" | "handOver" | "gameOver";
+export type Phase = "lobby" | "bidding" | "kittyReveal" | "exchange" | "playing" | "laydown" | "handOver" | "gameOver";
 
 export interface Bid {
   seat: Seat;
@@ -53,7 +53,7 @@ export interface SeatView {
   cardCount: number;
 }
 
-/** What one client is allowed to see. Other players' cards are never included. */
+/** A client's private hand plus cards disclosed during public kitty and laydown reveals. */
 export interface RoomView {
   code: string;
   phase: Phase;
@@ -70,6 +70,10 @@ export interface RoomView {
   legalCardIds: string[];
   /** Ids of the kitty cards, sent only to the bid winner during the exchange */
   kittyCardIds: string[];
+  /** Revealed kitty cards, visible to everyone for a short preview before the exchange. */
+  kittyRevealCards: Card[];
+  /** All remaining hands, shown face up during a guaranteed laydown. */
+  laydown: { seat: Seat; hands: Card[][] } | null;
   biddingHistory: BidAction[];
   highBid: Bid | null;
   trick: Play[];

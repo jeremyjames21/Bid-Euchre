@@ -46,7 +46,14 @@ export function GameTable({ view, send }: { view: RoomView; send: Send }) {
       </header>
 
       {/* Felt */}
-      <main className={cn("relative flex-1", view.phase === "playing" ? "min-h-[12.5rem]" : "min-h-0")}>
+      <main
+        className={cn(
+          "relative flex-1",
+          view.phase === "playing" || view.phase === "kittyReveal" || view.phase === "laydown"
+            ? "min-h-[12.5rem]"
+            : "min-h-0",
+        )}
+      >
         <div className="absolute left-1/2 top-2 -translate-x-1/2">
           <SeatPlate view={view} seat={seatAt(2)} />
         </div>
@@ -57,6 +64,8 @@ export function GameTable({ view, send }: { view: RoomView; send: Send }) {
           <SeatPlate view={view} seat={seatAt(3)} />
         </div>
 
+        {view.phase === "kittyReveal" && <KittyReveal view={view} name={name} />}
+        {view.phase === "laydown" && view.laydown && <LaydownTable view={view} name={name} />}
         <TrickArea view={view} rel={rel} trump={trump} name={name} />
 
         {view.lastTrick && (
@@ -253,6 +262,60 @@ function SeatPlate({ view, seat, compact }: { view: RoomView; seat: Seat; compac
   );
 }
 
+function KittyReveal({ view, name }: { view: RoomView; name: (seat: Seat) => string }) {
+  return (
+    <div
+      className="absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 px-2 text-center"
+      data-testid="kitty-reveal"
+    >
+      <p className="mb-3 inline-block rounded-full bg-felt-deep/90 px-4 py-1.5 text-sm font-semibold text-cream shadow">
+        The kitty — {name(view.highBid!.seat)} won the bid
+      </p>
+      <div className="flex justify-center gap-2">
+        {view.kittyRevealCards.map((card, index) => (
+          <motion.div
+            key={card.id}
+            initial={{ rotateY: -90, opacity: 0, scale: 0.85 }}
+            animate={{ rotateY: 0, opacity: 1, scale: 1 }}
+            transition={{ duration: 0.45, delay: index * 0.18, ease: "easeOut" }}
+            style={{ perspective: 800, backfaceVisibility: "hidden" }}
+          >
+            <PlayingCard card={card} trump={view.highBid!.trump} size="md" />
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LaydownTable({ view, name }: { view: RoomView; name: (seat: Seat) => string }) {
+  const hands = view.laydown?.hands ?? [];
+  return (
+    <div
+      className="absolute inset-x-2 top-1/2 z-10 max-h-[90%] -translate-y-1/2 overflow-y-auto rounded-xl bg-felt-deep/80 p-2 sm:p-3"
+      data-testid="laydown-table"
+    >
+      <p className="mb-2 text-center text-sm font-bold text-brass sm:text-base">
+        {name(view.laydown!.seat)} lays down — every remaining trick is theirs
+      </p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {hands.map((cards, seat) => (
+          <div key={seat} className="rounded-lg bg-felt/70 p-1.5">
+            <p className="mb-1 truncate text-center text-[10px] font-semibold text-cream sm:text-xs">
+              {name(seat as Seat)}
+            </p>
+            <div className="flex flex-wrap justify-center gap-0.5">
+              {cards.map((card) => (
+                <PlayingCard key={card.id} card={card} trump={view.highBid!.trump} size="sm" />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- trick ---------- */
 
 /** Which side of the centre each relative seat plays to. */
@@ -331,15 +394,18 @@ function BottomPanel({ view, send, name }: { view: RoomView; send: Send; name: (
   const you = view.you;
   const trump = view.highBid?.trump ?? null;
   const myTurn = you !== null && view.turn === you;
+  const [previewTrump, setPreviewTrump] = useState<Trump | null>(null);
   const isExchange = view.phase === "exchange" && you !== null && view.highBid?.seat === you;
   const [selected, setSelected] = useState<string[]>([]);
 
   // Clear selection when the situation changes
   useEffect(() => {
     setSelected([]);
+    setPreviewTrump(null);
   }, [view.phase, view.turn, view.handNumber, view.trick.length]);
 
-  const sorted = useMemo(() => sortHand(view.hand, trump), [view.hand, trump]);
+  const handTrump = view.phase === "bidding" && myTurn ? (previewTrump ?? trump) : trump;
+  const sorted = useMemo(() => sortHand(view.hand, handTrump), [view.hand, handTrump]);
   const legal = useMemo(() => new Set(view.legalCardIds), [view.legalCardIds]);
   const kitty = useMemo(() => new Set(view.kittyCardIds), [view.kittyCardIds]);
   const playing = view.phase === "playing" && myTurn;
@@ -364,6 +430,10 @@ function BottomPanel({ view, send, name }: { view: RoomView; send: Send; name: (
     prompt = <span>You're watching. Seats open up between games.</span>;
   } else if (view.phase === "bidding") {
     prompt = myTurn ? <b>Your bid.</b> : <span>{waitingOn} is bidding...</span>;
+  } else if (view.phase === "kittyReveal") {
+    prompt = <span>The winning bid is in. Everyone is seeing the kitty.</span>;
+  } else if (view.phase === "laydown") {
+    prompt = <span>Laydown. The remaining tricks are secured.</span>;
   } else if (view.phase === "exchange") {
     if (isExchange) {
       prompt = (
@@ -425,9 +495,11 @@ function BottomPanel({ view, send, name }: { view: RoomView; send: Send; name: (
 
       {view.phase === "bidding" && <BidOrder view={view} name={name} />}
 
-      {view.phase === "bidding" && myTurn && you !== null && <BidPanel view={view} send={send} you={you} />}
+      {view.phase === "bidding" && myTurn && you !== null && (
+        <BidPanel view={view} send={send} you={you} trump={previewTrump} onTrumpChange={setPreviewTrump} />
+      )}
 
-      {sorted.length > 0 && (
+      {sorted.length > 0 && view.phase !== "laydown" && (
         <Hand
           cards={sorted}
           trump={trump}
@@ -495,7 +567,10 @@ function Hand({
                     disabled={!interactive || dim}
                     data-testid={`button-card-${c.id}`}
                     className="relative shrink-0 touch-manipulation disabled:cursor-default"
-                    style={{ marginLeft: i === 0 ? 0 : step - cardW, zIndex: i + 1 }}
+                    style={{
+                      marginLeft: i === 0 ? 0 : step - cardW,
+                      zIndex: tagFor(c) ? 100 + i : i + 1,
+                    }}
                   >
                     <PlayingCard
                       card={c}
@@ -560,10 +635,21 @@ function BidOrder({ view, name }: { view: RoomView; name: (s: Seat) => string })
   );
 }
 
-function BidPanel({ view, send, you }: { view: RoomView; send: Send; you: Seat }) {
+function BidPanel({
+  view,
+  send,
+  you,
+  trump,
+  onTrumpChange,
+}: {
+  view: RoomView;
+  send: Send;
+  you: Seat;
+  trump: Trump | null;
+  onTrumpChange: (trump: Trump | null) => void;
+}) {
   const minTricks = Math.max(MIN_BID, (view.highBid?.tricks ?? MIN_BID - 1) + 1);
   const [tricks, setTricks] = useState(minTricks);
-  const [trump, setTrump] = useState<Trump | null>(null);
   const canBid = minTricks <= MAX_BID;
   const mustBid = view.highBid === null && view.dealer === you;
   const t = Math.max(tricks, minTricks);
@@ -578,7 +664,7 @@ function BidPanel({ view, send, you }: { view: RoomView; send: Send; you: Seat }
       {canBid && (
         <>
           <div className="text-[10px] font-semibold uppercase tracking-widest text-ink/60">Tricks</div>
-          <div className="mt-1 grid grid-cols-8 gap-1">
+          <div className="mt-1 grid grid-cols-6 gap-1 sm:grid-cols-11">
             {Array.from({ length: MAX_BID - MIN_BID + 1 }, (_, i) => MIN_BID + i).map((n) => (
               <button
                 key={n}
@@ -599,7 +685,7 @@ function BidPanel({ view, send, you }: { view: RoomView; send: Send; you: Seat }
             {TRUMPS.map((tr) => (
               <button
                 key={tr}
-                onClick={() => setTrump(tr)}
+                onClick={() => onTrumpChange(tr)}
                 data-testid={`button-trump-${tr}`}
                 className={cn(
                   "flex items-center justify-center gap-1 rounded-md py-2 text-xs font-semibold",

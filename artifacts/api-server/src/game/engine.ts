@@ -7,6 +7,8 @@ import {
   MIN_BID,
   WINNING_SCORE,
   buildDeck,
+  cardStrength,
+  effectiveSuit,
   legalCards,
   nextSeat,
   teamOf,
@@ -53,6 +55,8 @@ export interface GameState {
   scores: [number, number];
   history: HandResult[];
   winner: TeamId | null;
+  /** Remaining cards revealed when a team can force every remaining trick. */
+  laydown: { seat: Seat; hands: Card[][] } | null;
 }
 
 /** A rule violation whose message is safe to show to the player. */
@@ -82,6 +86,7 @@ export function newGame(): GameState {
     scores: [0, 0],
     history: [],
     winner: null,
+    laydown: null,
   };
 }
 
@@ -99,6 +104,7 @@ function deal(state: GameState): void {
   state.trick = [];
   state.trickWinner = null;
   state.lastTrick = null;
+  state.laydown = null;
   state.tricksWon = [0, 0];
   state.handNumber += 1;
   state.phase = "bidding";
@@ -125,6 +131,14 @@ export function bid(state: GameState, seat: Seat, choice: { tricks: number; trum
     return;
   }
   const winner = state.highBid!.seat;
+  state.phase = "kittyReveal";
+  state.turn = winner;
+}
+
+/** After all players have seen the kitty, transfer it to the bidder's hand. */
+export function finishKittyReveal(state: GameState): void {
+  assert(state.phase === "kittyReveal" && state.highBid, "There is no kitty to reveal.");
+  const winner = state.highBid.seat;
   state.hands[winner]!.push(...state.kitty);
   state.phase = "exchange";
   state.turn = winner;
@@ -169,8 +183,51 @@ export function collectTrick(state: GameState): void {
   state.trickWinner = null;
   if (state.hands.some((h) => h.length > 0)) {
     state.turn = winner;
+    const laydownSeat = guaranteedSweepLead(state, winner);
+    if (laydownSeat !== null) {
+      state.laydown = { seat: laydownSeat, hands: state.hands.map((hand) => [...hand]) };
+      state.phase = "laydown";
+      state.turn = null;
+    }
     return;
   }
+  scoreHand(state);
+}
+
+/**
+ * A team has enough guaranteed top cards in trump (or any suit in no-trump)
+ * to lead and win every remaining trick.
+ */
+function guaranteedSweepLead(state: GameState, leader: Seat): Seat | null {
+  const trump = state.highBid!.trump;
+  const team = teamOf(leader);
+  const tricksLeft = state.hands[0]!.length;
+  if (tricksLeft === 0) return null;
+
+  for (const suit of ["S", "H", "C", "D"] as const) {
+    // A void opponent could trump a non-trump lead, so only trump leads are safe.
+    if (trump !== "NTH" && trump !== "NTL" && suit !== trump) continue;
+    const enemyStrengths = state.hands
+      .filter((_, seat) => teamOf(seat as Seat) !== team)
+      .flat()
+      .filter((card) => effectiveSuit(card, trump) === suit)
+      .map((card) => cardStrength(card, trump));
+    const strongestEnemy = Math.max(-1, ...enemyStrengths);
+    const guaranteedTeamCards = state.hands
+      .filter((_, seat) => teamOf(seat as Seat) === team)
+      .flat()
+      .filter((card) => effectiveSuit(card, trump) === suit && cardStrength(card, trump) >= strongestEnemy);
+    if (guaranteedTeamCards.length >= tricksLeft) return leader;
+  }
+  return null;
+}
+
+/** Finish the visible laydown and score its forced remaining tricks. */
+export function finishLaydown(state: GameState): void {
+  assert(state.phase === "laydown" && state.laydown, "There is no laydown to finish.");
+  const tricksLeft = state.hands[0]!.length;
+  state.tricksWon[teamOf(state.laydown.seat)] += tricksLeft;
+  state.hands = [[], [], [], []];
   scoreHand(state);
 }
 
@@ -245,6 +302,8 @@ export function viewFor(code: string, state: GameState, token: string): RoomView
         ? legalCards(hand, state.trick, state.highBid!.trump).map((c) => c.id)
         : [],
     kittyCardIds: myTurn && state.phase === "exchange" ? state.kitty.map((c) => c.id) : [],
+    kittyRevealCards: state.phase === "kittyReveal" ? [...state.kitty] : [],
+    laydown: state.phase === "laydown" ? state.laydown : null,
     biddingHistory: state.biddingHistory,
     highBid: state.highBid,
     trick: state.trick,

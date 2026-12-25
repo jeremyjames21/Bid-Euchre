@@ -5,7 +5,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import { logger } from "../lib/logger";
 import { applyAction } from "./actions";
 import { botAct } from "./bot";
-import { collectTrick, GameError, viewFor, type GameState } from "./engine";
+import { collectTrick, finishKittyReveal, finishLaydown, GameError, viewFor, type GameState } from "./engine";
 import { clientMessage } from "./messages";
 import { loadRoom, ROOM_CHANNEL, updateRoom } from "./store";
 
@@ -47,18 +47,22 @@ function broadcast(code: string): Promise<void> {
  */
 function scheduleAutomaticStep(code: string, state: GameState): void {
   const collecting = state.trickWinner !== null;
+  const revealingKitty = state.phase === "kittyReveal";
+  const revealingLaydown = state.phase === "laydown";
   const botTurn = state.turn !== null && state.seats[state.turn]?.isBot === true;
   const existing = timers.get(code);
   if (existing?.version === state.version) return;
   if (existing) clearTimeout(existing.timeout);
   timers.delete(code);
-  if (!collecting && !botTurn) return;
+  if (!collecting && !revealingKitty && !revealingLaydown && !botTurn) return;
 
   const timeout = setTimeout(
     () => {
       updateRoom(code, (current) => {
         if (current.version !== state.version) return false;
         if (current.trickWinner !== null) collectTrick(current);
+        else if (current.phase === "kittyReveal") finishKittyReveal(current);
+        else if (current.phase === "laydown") finishLaydown(current);
         else botAct(current, current.turn!);
         current.version += 1;
         return true;
@@ -67,7 +71,7 @@ function scheduleAutomaticStep(code: string, state: GameState): void {
         logger.error({ err, code }, "Automatic step failed");
       });
     },
-    collecting ? TRICK_DELAY_MS : BOT_DELAY_MS,
+    collecting ? TRICK_DELAY_MS : revealingKitty ? 3000 : revealingLaydown ? 5000 : BOT_DELAY_MS,
   );
   timers.set(code, { version: state.version, timeout });
 }

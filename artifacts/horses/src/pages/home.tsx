@@ -17,7 +17,7 @@ export default function Home() {
   const [, navigate] = useLocation();
   const create = useCreateRoom();
   const [code, setCode] = useState("");
-  const clean = code.replace(/[^a-zA-Z]/g, "").toUpperCase();
+  const clean = code.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
 
   return (
     <div className="felt min-h-[100dvh] text-cream">
