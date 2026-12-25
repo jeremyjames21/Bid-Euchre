@@ -195,29 +195,29 @@ export function collectTrick(state: GameState): void {
 }
 
 /**
- * A team has enough guaranteed top cards in trump (or any suit in no-trump)
- * to lead and win every remaining trick.
+ * The current leader can win every remaining trick using only their own hand.
+ * Partner cards are not included in the run; only opponents' overcards are checked.
  */
 function guaranteedSweepLead(state: GameState, leader: Seat): Seat | null {
   const trump = state.highBid!.trump;
-  const team = teamOf(leader);
-  const tricksLeft = state.hands[0]!.length;
+  const leaderHand = state.hands[leader]!;
+  const tricksLeft = leaderHand.length;
   if (tricksLeft === 0) return null;
 
   for (const suit of ["S", "H", "C", "D"] as const) {
-    // A void opponent could trump a non-trump lead, so only trump leads are safe.
+    // A void player could trump a non-trump lead, so only trump leads are safe.
     if (trump !== "NTH" && trump !== "NTL" && suit !== trump) continue;
-    const enemyStrengths = state.hands
-      .filter((_, seat) => teamOf(seat as Seat) !== team)
+    const leaderRun = leaderHand
+      .filter((card) => effectiveSuit(card, trump) === suit);
+    if (leaderRun.length !== tricksLeft) continue;
+
+    const opposingStrengths = state.hands
+      .filter((_, seat) => teamOf(seat as Seat) !== teamOf(leader))
       .flat()
       .filter((card) => effectiveSuit(card, trump) === suit)
       .map((card) => cardStrength(card, trump));
-    const strongestEnemy = Math.max(-1, ...enemyStrengths);
-    const guaranteedTeamCards = state.hands
-      .filter((_, seat) => teamOf(seat as Seat) === team)
-      .flat()
-      .filter((card) => effectiveSuit(card, trump) === suit && cardStrength(card, trump) >= strongestEnemy);
-    if (guaranteedTeamCards.length >= tricksLeft) return leader;
+    const strongestOpponent = Math.max(-1, ...opposingStrengths);
+    if (leaderRun.every((card) => cardStrength(card, trump) >= strongestOpponent)) return leader;
   }
   return null;
 }

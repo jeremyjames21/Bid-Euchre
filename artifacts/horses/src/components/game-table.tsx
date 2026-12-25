@@ -569,7 +569,7 @@ function Hand({
                     className="relative shrink-0 touch-manipulation disabled:cursor-default"
                     style={{
                       marginLeft: i === 0 ? 0 : step - cardW,
-                      zIndex: tagFor(c) ? 100 + i : i + 1,
+                      zIndex: i + 1,
                     }}
                   >
                     <PlayingCard

@@ -82,10 +82,28 @@ export function winningPlay(trick: Play[], trump: Trump): Play {
 /** Groups by suit (trump first) with the strongest card first. */
 export function sortHand(hand: Card[], trump: Trump | null): Card[] {
   const t: Trump = trump ?? "NTH";
-  const order: Suit[] = ["S", "H", "C", "D"];
+  const suitOrder: Suit[] = ["S", "H", "C", "D"];
+  const isRedSuit = (suit: Suit) => suit === "H" || suit === "D";
+  let groupOrder = suitOrder;
+
+  if (isTrumpSuit(t)) {
+    const remaining = suitOrder.filter((suit) => suit !== t);
+    const alternating: Suit[] = [];
+    let nextRed = !isRedSuit(t);
+
+    while (remaining.length > 0) {
+      let index = remaining.findIndex((suit) => isRedSuit(suit) === nextRed);
+      if (index < 0) index = 0;
+      alternating.push(remaining.splice(index, 1)[0]!);
+      nextRed = !nextRed;
+    }
+    groupOrder = [t, ...alternating];
+  }
+
+  const orderOf = (suit: Suit) => groupOrder.indexOf(suit);
   const rankOf = (c: Card) => {
     const s = effectiveSuit(c, t);
-    return isTrumpSuit(t) && s === t ? -1 : order.indexOf(s);
+    return orderOf(s);
   };
   return [...hand].sort(
     (a, b) => rankOf(a) - rankOf(b) || cardStrength(b, t) - cardStrength(a, t) || a.id.localeCompare(b.id),
