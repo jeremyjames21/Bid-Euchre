@@ -195,31 +195,26 @@ export function collectTrick(state: GameState): void {
 }
 
 /**
- * The current leader can win every remaining trick using only their own hand.
- * Partner cards are not included in the run; only opponents' overcards are checked.
+ * The leader must have only trump cards left, and no other player may hold a
+ * trump as high as the leader's weakest remaining trump.
  */
 function guaranteedSweepLead(state: GameState, leader: Seat): Seat | null {
   const trump = state.highBid!.trump;
+  if (trump === "NTH" || trump === "NTL") return null;
+
   const leaderHand = state.hands[leader]!;
-  const tricksLeft = leaderHand.length;
-  if (tricksLeft === 0) return null;
+  if (leaderHand.length === 0 || !leaderHand.every((card) => effectiveSuit(card, trump) === trump)) return null;
 
-  for (const suit of ["S", "H", "C", "D"] as const) {
-    // A void player could trump a non-trump lead, so only trump leads are safe.
-    if (trump !== "NTH" && trump !== "NTL" && suit !== trump) continue;
-    const leaderRun = leaderHand
-      .filter((card) => effectiveSuit(card, trump) === suit);
-    if (leaderRun.length !== tricksLeft) continue;
+  const weakestLeaderTrump = Math.min(...leaderHand.map((card) => cardStrength(card, trump)));
+  const strongestOtherTrump = Math.max(
+    -1,
+    ...state.hands
+      .flatMap((hand, seat) => (seat === leader ? [] : hand))
+      .filter((card) => effectiveSuit(card, trump) === trump)
+      .map((card) => cardStrength(card, trump)),
+  );
 
-    const opposingStrengths = state.hands
-      .filter((_, seat) => teamOf(seat as Seat) !== teamOf(leader))
-      .flat()
-      .filter((card) => effectiveSuit(card, trump) === suit)
-      .map((card) => cardStrength(card, trump));
-    const strongestOpponent = Math.max(-1, ...opposingStrengths);
-    if (leaderRun.every((card) => cardStrength(card, trump) >= strongestOpponent)) return leader;
-  }
-  return null;
+  return strongestOtherTrump < weakestLeaderTrump ? leader : null;
 }
 
 /** Finish the visible laydown and score its forced remaining tricks. */
